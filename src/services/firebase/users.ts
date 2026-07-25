@@ -15,12 +15,66 @@ import {
 import { db } from "./config";
 import { AppUser } from "../../types/user";
 
+interface CreateUserProfileParams {
+  uid: string;
+  username: string;
+  email: string;
+  avatar: string;
+}
+
+export async function createUserProfile({
+  uid,
+  username,
+  email,
+  avatar,
+}: CreateUserProfileParams): Promise<void> {
+  const cleanUsername = username.trim();
+  const cleanEmail = email.trim().toLowerCase();
+
+  if (!cleanUsername) {
+    throw new Error(
+      "El nombre de usuario no puede estar vacío."
+    );
+  }
+
+  const userReference = doc(
+    db,
+    "users",
+    uid
+  );
+
+  await setDoc(userReference, {
+    uid,
+
+    username: cleanUsername,
+    usernameLower:
+      cleanUsername.toLowerCase(),
+
+    email: cleanEmail,
+    bio: "",
+    avatar,
+
+    followersCount: 0,
+    followingCount: 0,
+    totalLikes: 0,
+
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+
+
+
+
 interface UpdateUserProfileParams {
   uid: string;
   username: string;
   bio: string;
   avatar: string;
 }
+
+
 
 export async function updateUserProfile({
   uid,

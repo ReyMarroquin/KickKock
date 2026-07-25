@@ -86,15 +86,40 @@ function mapVideo(
 ): FirebaseVideo {
   return {
     id: videoId,
-    ownerId: data.ownerId ?? "",
-    username: data.username ?? "Usuario",
-    avatar: data.avatar ?? "avatar1",
-    description: data.description ?? "",
-    videoUrl: data.videoUrl ?? "",
-    storagePath: data.storagePath ?? "",
-    likesCount: data.likesCount ?? 0,
-    commentsCount: data.commentsCount ?? 0,
-    sharesCount: data.sharesCount ?? 0,
+
+    ownerId:
+      data.ownerId ?? "",
+
+    username:
+      data.username ?? "Usuario",
+
+    avatar:
+      data.avatar ?? "avatar1",
+
+    description:
+      data.description ?? "",
+
+    videoUrl:
+      data.videoUrl ?? "",
+
+    storagePath:
+      data.storagePath ?? "",
+
+    thumbnailUrl:
+      data.thumbnailUrl ?? "",
+
+    thumbnailStoragePath:
+      data.thumbnailStoragePath ?? "",
+
+    likesCount:
+      data.likesCount ?? 0,
+
+    commentsCount:
+      data.commentsCount ?? 0,
+
+    sharesCount:
+      data.sharesCount ?? 0,
+
     createdAt:
       data.createdAt?.toDate?.() ?? null,
   };

@@ -8,6 +8,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
@@ -215,15 +217,23 @@ export default function UploadScreen() {
     Math.round(progress * 100);
 
   return (
+  <KeyboardAvoidingView
+    style={styles.container}
+    behavior={
+      Platform.OS === "ios"
+        ? "padding"
+        : "height"
+    }
+    keyboardVerticalOffset={0}
+  >
     <ScrollView
       style={styles.container}
       contentContainerStyle={
         styles.content
       }
       keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={
-        false
-      }
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
     >
       <Text style={styles.title}>
         Publicar video
@@ -316,17 +326,19 @@ export default function UploadScreen() {
 )}
 
       <TextInput
-        style={styles.descriptionInput}
-        placeholder="Escribe una descripción..."
-        placeholderTextColor={
-          Colors.textSecondary
-        }
-        multiline
-        maxLength={220}
-        editable={!uploading}
-        value={description}
-        onChangeText={setDescription}
-      />
+  style={styles.descriptionInput}
+  placeholder="Escribe una descripción..."
+  placeholderTextColor={
+    Colors.textSecondary
+  }
+  multiline
+  maxLength={220}
+  editable={!uploading}
+  value={description}
+  onChangeText={setDescription}
+  returnKeyType="done"
+  blurOnSubmit
+/>
 
       <Text
         style={styles.characterCounter}
@@ -403,8 +415,9 @@ export default function UploadScreen() {
           </Text>
         )}
       </TouchableOpacity>
-    </ScrollView>
-  );
+        </ScrollView>
+  </KeyboardAvoidingView>
+);
 }
 
 const styles = StyleSheet.create({

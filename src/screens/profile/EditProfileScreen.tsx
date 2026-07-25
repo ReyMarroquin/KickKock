@@ -9,6 +9,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -142,10 +144,20 @@ export default function EditProfileScreen() {
   }
 
   return (
+  <KeyboardAvoidingView
+    style={styles.container}
+    behavior={
+      Platform.OS === "ios"
+        ? "padding"
+        : "height"
+    }
+  >
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
         <TouchableOpacity
@@ -235,20 +247,22 @@ export default function EditProfileScreen() {
       </Text>
 
       <TextInput
-        style={[
-          styles.input,
-          styles.bioInput,
-        ]}
-        placeholder="Cuéntanos algo sobre ti..."
-        placeholderTextColor={
-          Colors.textSecondary
-        }
-        multiline
-        maxLength={150}
-        editable={!saving}
-        value={bio}
-        onChangeText={setBio}
-      />
+  style={[
+    styles.input,
+    styles.bioInput,
+  ]}
+  placeholder="Cuéntanos algo sobre ti..."
+  placeholderTextColor={
+    Colors.textSecondary
+  }
+  multiline
+  maxLength={150}
+  editable={!saving}
+  value={bio}
+  onChangeText={setBio}
+  returnKeyType="done"
+  blurOnSubmit
+/>
 
       <Text style={styles.counter}>
         {bio.length}/150
@@ -273,8 +287,9 @@ export default function EditProfileScreen() {
           </Text>
         )}
       </TouchableOpacity>
-    </ScrollView>
-  );
+        </ScrollView>
+  </KeyboardAvoidingView>
+);
 }
 
 const styles = StyleSheet.create({

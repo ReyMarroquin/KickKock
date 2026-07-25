@@ -24,18 +24,32 @@ export async function register(
   email: string,
   password: string
 ): Promise<UserCredential> {
-  const credential = await createUserWithEmailAndPassword(
-    auth,
-    email.trim(),
-    password
+  console.log("1. Creando usuario en Authentication");
+
+  const credential =
+    await createUserWithEmailAndPassword(
+      auth,
+      email.trim(),
+      password
+    );
+
+  console.log(
+    "2. Usuario creado:",
+    credential.user.uid
   );
+
+  console.log("3. Creando perfil en Firestore");
 
   await createUserProfile({
     uid: credential.user.uid,
     username: username.trim(),
-    email: credential.user.email ?? email.trim(),
+    email:
+      credential.user.email ??
+      email.trim(),
     avatar: "avatar1",
   });
+
+  console.log("4. Perfil creado correctamente");
 
   return credential;
 }

@@ -386,21 +386,23 @@ export default function CommentsScreen() {
     );
   }
 
-  return (
-  <View style={styles.modalContainer}>
-    <Pressable
-      style={styles.videoVisibleArea}
-      onPress={() => navigation.goBack()}
-    />
+return (
+  <KeyboardAvoidingView
+    style={styles.keyboardContainer}
+    behavior={
+      Platform.OS === "ios"
+        ? "padding"
+        : undefined 
+    }
+  >
+    <View style={styles.modalContainer}>
+      <Pressable
+        style={styles.videoVisibleArea}
+        onPress={() => navigation.goBack()}
+      />
 
-    <KeyboardAvoidingView
-      style={styles.commentsSheet}
-      behavior={
-        Platform.OS === "ios"
-          ? "padding"
-          : undefined
-      }
-    >
+      <View style={styles.commentsSheet}>
+
       <View style={styles.dragIndicator} />
       <View style={styles.header}>
         <TouchableOpacity
@@ -522,13 +524,18 @@ export default function CommentsScreen() {
             />
           )}
         </TouchableOpacity>
-      </View>
-    </KeyboardAvoidingView>
-  </View>
+            </View>
+        </View>
+    </View>
+  </KeyboardAvoidingView>
 );
 }
 
 const styles = StyleSheet.create({
+  keyboardContainer: {
+  flex: 1,
+  backgroundColor: "transparent",
+},
   modalContainer: {
   flex: 1,
   justifyContent: "flex-end",

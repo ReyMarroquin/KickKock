@@ -14,6 +14,14 @@ import {
 } from "firebase/storage";
 
 import * as FileSystem from "expo-file-system/legacy";
+import {
+  createVideoPlayer,
+} from "expo-video";
+
+import {
+  ImageManipulator,
+  SaveFormat,
+} from "expo-image-manipulator";
 
 import {
   auth,
@@ -34,6 +42,14 @@ interface UploadVideoParams {
   onProgress?: (progress: number) => void;
 }
 
+interface UploadLocalFileParams {
+  uri: string;
+  storagePath: string;
+  contentType: string;
+  idToken: string;
+  onProgress?: (progress: number) => void;
+}
+
 const FIREBASE_STORAGE_BUCKET =
   "kickkock.firebasestorage.app";
 
@@ -41,8 +57,11 @@ function getFileExtension(
   uri: string,
   selectedFileName?: string | null
 ): string {
-  const source = selectedFileName || uri;
-  const cleanSource = source.split("?")[0];
+  const source =
+    selectedFileName || uri;
+
+  const cleanSource =
+    source.split("?")[0];
 
   const extension = cleanSource
     .split(".")
@@ -59,66 +78,44 @@ function getFileExtension(
   return extension;
 }
 
-function createFileName(extension: string): string {
+function createFileName(
+  extension: string
+): string {
   const randomPart = Math.random()
     .toString(36)
     .slice(2, 9);
 
-  return `${Date.now()}-${randomPart}.${extension}`;
+  return (
+    `${Date.now()}-` +
+    `${randomPart}.${extension}`
+  );
 }
 
-export async function uploadVideo({
+async function uploadLocalFile({
   uri,
-  ownerId,
-  username,
-  avatar,
-  description,
-  mimeType,
-  fileName,
+  storagePath,
+  contentType,
+  idToken,
   onProgress,
-}: UploadVideoParams): Promise<string> {
-  const currentUser = auth.currentUser;
-
-  if (!currentUser) {
-    throw new Error(
-      "Debes iniciar sesión para publicar un video."
-    );
-  }
-
-  if (currentUser.uid !== ownerId) {
-    throw new Error(
-      "El usuario autenticado no coincide con el propietario."
-    );
-  }
-
+}: UploadLocalFileParams): Promise<string> {
   const fileInfo =
     await FileSystem.getInfoAsync(uri);
 
   if (!fileInfo.exists) {
     throw new Error(
-      "El video seleccionado ya no existe."
+      "El archivo que se intentó subir ya no existe."
     );
   }
 
-  const extension = getFileExtension(
-    uri,
-    fileName
-  );
-
-  const generatedFileName =
-    createFileName(extension);
-
-  const storagePath =
-    `videos/${ownerId}/${generatedFileName}`;
-
-  const idToken =
-    await currentUser.getIdToken();
-
   const uploadUrl =
     `https://firebasestorage.googleapis.com/v0/b/` +
-    `${encodeURIComponent(FIREBASE_STORAGE_BUCKET)}/o` +
+    `${encodeURIComponent(
+      FIREBASE_STORAGE_BUCKET
+    )}/o` +
     `?uploadType=media` +
-    `&name=${encodeURIComponent(storagePath)}`;
+    `&name=${encodeURIComponent(
+      storagePath
+    )}`;
 
   const uploadTask =
     FileSystem.createUploadTask(
@@ -128,13 +125,16 @@ export async function uploadVideo({
         httpMethod: "POST",
 
         uploadType:
-          FileSystem.FileSystemUploadType
+          FileSystem
+            .FileSystemUploadType
             .BINARY_CONTENT,
 
         headers: {
-          Authorization: `Firebase ${idToken}`,
+          Authorization:
+            `Firebase ${idToken}`,
+
           "Content-Type":
-            mimeType || "video/mp4",
+            contentType,
         },
       },
 
@@ -161,65 +161,259 @@ export async function uploadVideo({
       }
     );
 
-  const uploadResponse =
+  const response =
     await uploadTask.uploadAsync();
 
-  if (!uploadResponse) {
+  if (!response) {
     throw new Error(
       "Firebase no devolvió respuesta durante la subida."
     );
   }
 
   if (
-    uploadResponse.status < 200 ||
-    uploadResponse.status >= 300
+    response.status < 200 ||
+    response.status >= 300
   ) {
     throw new Error(
       `Firebase Storage rechazó la subida ` +
-      `(${uploadResponse.status}): ` +
-      uploadResponse.body
+      `(${response.status}): ` +
+      response.body
     );
   }
 
-  /*
-   * La subida ya se realizó mediante HTTP nativo.
-   * Aquí solamente pedimos la URL de descarga.
-   */
   const storageReference = ref(
     storage,
     storagePath
   );
 
-  const videoUrl =
-    await getDownloadURL(
-      storageReference
+  return getDownloadURL(
+    storageReference
+  );
+}
+
+
+async function generateVideoThumbnail(
+  videoUri: string
+): Promise<string> {
+  /*
+   * ImagePicker entrega una URI codificada.
+   * expo-video en Android puede volver a codificarla,
+   * así que la decodificamos antes de crear el player.
+   */
+  const decodedVideoUri =
+    decodeURIComponent(videoUri);
+
+  const temporaryPlayer =
+    createVideoPlayer(decodedVideoUri);
+
+  try {
+    const thumbnails =
+      await temporaryPlayer
+        .generateThumbnailsAsync(
+          1,
+          {
+            maxWidth: 360,
+            maxHeight: 640,
+          }
+        );
+
+    const thumbnail =
+      thumbnails[0];
+
+    if (!thumbnail) {
+      throw new Error(
+        "No se pudo generar la miniatura."
+      );
+    }
+
+    const manipulationContext =
+      ImageManipulator.manipulate(
+        thumbnail
+      );
+
+    const renderedImage =
+      await manipulationContext
+        .renderAsync();
+
+    const savedImage =
+      await renderedImage.saveAsync({
+        format: SaveFormat.JPEG,
+        compress: 0.7,
+      });
+
+    return savedImage.uri;
+  } finally {
+    temporaryPlayer.release();
+  }
+}
+
+export async function uploadVideo({
+  uri,
+  ownerId,
+  username,
+  avatar,
+  description,
+  mimeType,
+  fileName,
+  onProgress,
+}: UploadVideoParams): Promise<string> {
+  const currentUser =
+    auth.currentUser;
+
+  if (!currentUser) {
+    throw new Error(
+      "Debes iniciar sesión para publicar un video."
+    );
+  }
+
+  if (
+    currentUser.uid !== ownerId
+  ) {
+    throw new Error(
+      "El usuario autenticado no coincide con el propietario."
+    );
+  }
+
+  const fileInfo =
+    await FileSystem.getInfoAsync(uri);
+
+  if (!fileInfo.exists) {
+    throw new Error(
+      "El video seleccionado ya no existe."
+    );
+  }
+
+  const videoExtension =
+    getFileExtension(
+      uri,
+      fileName
     );
 
-  const documentReference =
-    await addDoc(
-      collection(db, "videos"),
-      {
-        ownerId,
-        username,
-        avatar,
-        description:
-          description.trim(),
+  const videoFileName =
+    createFileName(
+      videoExtension
+    );
 
-        videoUrl,
+  const thumbnailFileName =
+    createFileName("jpg");
+
+  const storagePath =
+    `videos/${ownerId}/` +
+    videoFileName;
+
+  const thumbnailStoragePath =
+    `thumbnails/${ownerId}/` +
+    thumbnailFileName;
+
+  const idToken =
+    await currentUser.getIdToken();
+
+  let thumbnailUri: string | null =
+    null;
+
+  try {
+    /*
+     * Primero genera la miniatura usando
+     * el video local seleccionado.
+     */
+    thumbnailUri =
+      await generateVideoThumbnail(
+        uri
+      );
+
+    /*
+     * El video representa el 90% del progreso.
+     */
+    const videoUrl =
+      await uploadLocalFile({
+        uri,
         storagePath,
+        contentType:
+          mimeType ||
+          "video/mp4",
+        idToken,
 
-        likesCount: 0,
-        commentsCount: 0,
-        sharesCount: 0,
+        onProgress: (
+          videoProgress
+        ) => {
+          onProgress?.(
+            videoProgress * 0.9
+          );
+        },
+      });
 
-        createdAt:
-          serverTimestamp(),
-      }
-    );
+    /*
+     * La miniatura representa el último 10%.
+     */
+    const thumbnailUrl =
+      await uploadLocalFile({
+        uri: thumbnailUri,
+        storagePath:
+          thumbnailStoragePath,
+        contentType:
+          "image/jpeg",
+        idToken,
 
-  onProgress?.(1);
+        onProgress: (
+          thumbnailProgress
+        ) => {
+          onProgress?.(
+            0.9 +
+              thumbnailProgress *
+                0.1
+          );
+        },
+      });
 
-  return documentReference.id;
+    const documentReference =
+      await addDoc(
+        collection(
+          db,
+          "videos"
+        ),
+        {
+          ownerId,
+          username,
+          avatar,
+
+          description:
+            description.trim(),
+
+          videoUrl,
+          storagePath,
+
+          thumbnailUrl,
+          thumbnailStoragePath,
+
+          likesCount: 0,
+          commentsCount: 0,
+          sharesCount: 0,
+
+          createdAt:
+            serverTimestamp(),
+        }
+      );
+
+    onProgress?.(1);
+
+    return documentReference.id;
+  } finally {
+  if (thumbnailUri) {
+    try {
+      await FileSystem.deleteAsync(
+        thumbnailUri,
+        {
+          idempotent: true,
+        }
+      );
+    } catch (error) {
+      console.warn(
+        "No se pudo borrar la miniatura temporal:",
+        error
+      );
+    }
+  }
+}
 }
 
 export function subscribeToVideos(
@@ -233,24 +427,29 @@ export function subscribeToVideos(
 ): Unsubscribe {
   const videosQuery = query(
     collection(db, "videos"),
-    orderBy("createdAt", "desc")
+    orderBy(
+      "createdAt",
+      "desc"
+    )
   );
 
   return onSnapshot(
     videosQuery,
 
     (snapshot) => {
-      const videos: FirebaseVideo[] =
+      const videos:
+        FirebaseVideo[] =
         snapshot.docs.map(
           (videoDocument) => {
             const data =
               videoDocument.data();
 
             return {
-              id: videoDocument.id,
+              id:
+                videoDocument.id,
 
               ownerId:
-                data.ownerId,
+                data.ownerId ?? "",
 
               username:
                 data.username ??
@@ -270,6 +469,15 @@ export function subscribeToVideos(
 
               storagePath:
                 data.storagePath ??
+                "",
+
+              thumbnailUrl:
+                data.thumbnailUrl ??
+                "",
+
+              thumbnailStoragePath:
+                data
+                  .thumbnailStoragePath ??
                 "",
 
               likesCount:
