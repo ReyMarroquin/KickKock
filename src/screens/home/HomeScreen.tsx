@@ -268,8 +268,11 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       {renderFeedContent()}
+      
 
       <View style={styles.feedTabs}>
+        
+        
         <TouchableOpacity
           style={styles.tabButton}
           activeOpacity={0.75}

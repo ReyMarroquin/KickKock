@@ -282,7 +282,7 @@ export default function UploadScreen() {
       <Ionicons
         name="videocam-outline"
         size={50}
-        color={Colors.textSecondary}
+        color={Colors.primary}
       />
 
       <Text style={styles.emptyPreviewTitle}>
@@ -498,6 +498,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginTop: Spacing.lg,
+    paddingLeft:10,
     textAlignVertical: "top",
     fontSize: 15,
   },

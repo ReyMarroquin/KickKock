@@ -8,8 +8,9 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { Image } from "react-native";
 
-import AppLogo from "../../components/common/AppLogo";
+
 import CustomInput from "../../components/common/CustomInput";
 import PrimaryButton from "../../components/common/PrimaryButton";
 
@@ -74,17 +75,7 @@ export default function LoginScreen() {
 
 
   //borrarrrrrrrrrrrrrrrrrrrrrrrrrr
-  async function quickLogin() {
-  try {
-    await login(
-      "admin@kickkock.com",
-      "123456"
-    );
-  } catch (error: any) {
-    Alert.alert("Error", error.message ??
-        "No se pudo iniciar sesión.");
-  }
-}
+  
 
 //hasta aca
 
@@ -93,7 +84,21 @@ export default function LoginScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <AppLogo />
+      <Image
+  source={require(
+    "../../../assets/images/logo.png"
+  )}
+  style={styles.logo}
+  resizeMode="contain"
+/>
+
+      <Text style={styles.title}>
+                Bienvenido
+              </Text>
+
+      <Text style={styles.subtitle}>
+        Inicia Sesion
+      </Text>
 
       <CustomInput
         placeholder="Correo electrónico"
@@ -116,13 +121,9 @@ export default function LoginScreen() {
       />
 
       <TouchableOpacity
-        style={styles.devButton}
-        onPress={quickLogin}
       >
         
-  <Text style={styles.devButtonText}>
-    🚀 Entrar como Rey
-  </Text>
+  
 </TouchableOpacity>
 
 
@@ -164,16 +165,29 @@ const styles = StyleSheet.create({
   },
 
 
-  devButton: {
-  marginTop: 15,
-  backgroundColor: "#333",
-  paddingVertical: 12,
-  borderRadius: 10,
+
+
+logo: {
+  width: 180,
+  height: 180,
+  resizeMode: "contain",
+  alignSelf: "center",
+  marginTop: -100,
+  marginBottom: 25,
 },
 
-devButtonText: {
-  color: "#fff",
-  textAlign: "center",
-  fontWeight: "bold",
-},
+ title: {
+    color: Colors.text,
+    fontSize: 24,
+    fontWeight: "700",
+    textAlign: "center",
+    marginBottom: 1,
+  },
+  subtitle: {
+    color: Colors.textSecondary,
+    fontSize: 15,
+    textAlign: "center",
+    marginTop: Spacing.xs,
+    marginBottom: Spacing.lg,
+  },
 });

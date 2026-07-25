@@ -9,8 +9,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-
-import AppLogo from "../../components/common/AppLogo";
+import { Image } from "react-native";
 import CustomInput from "../../components/common/CustomInput";
 import PrimaryButton from "../../components/common/PrimaryButton";
 
@@ -141,7 +140,13 @@ export default function RegisterScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <AppLogo />
+        <Image
+  source={require(
+    "../../../assets/images/logo.png"
+  )}
+  style={styles.logo}
+  resizeMode="contain"
+/>
 
         <Text style={styles.title}>
           Crear una cuenta
@@ -245,4 +250,13 @@ const styles = StyleSheet.create({
     color: Colors.primary,
     fontWeight: "700",
   },
+
+  logo: {
+  width: 180,
+  height: 180,
+  resizeMode: "contain",
+  alignSelf: "center",
+  marginTop: -50,
+  marginBottom: 15,
+},
 });

@@ -1,3 +1,4 @@
+import { Image } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
@@ -6,7 +7,6 @@ import SearchScreen from "../screens/search/SearchScreen";
 import UploadScreen from "../screens/upload/UploadScreen";
 import InboxScreen from "../screens/inbox/InboxScreen";
 import ProfileScreen from "../screens/profile/ProfileScreen";
-
 
 import { Colors } from "../theme";
 
@@ -50,6 +50,21 @@ export default function MainTabs() {
             case "Perfil":
               icon = "person";
               break;
+          }
+
+          // Logo personalizado para "Subir"
+          if (route.name === "Subir") {
+            return (
+              <Image
+                source={require("../../assets/images/icon.png")}
+                style={{
+                  width: size + 10,
+                  height: size + 10,
+                  resizeMode: "contain",
+                  opacity: color === "#fff" ? 1 : 0.6,
+                }}
+              />
+            );
           }
 
           return (

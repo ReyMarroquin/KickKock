@@ -243,8 +243,8 @@ export default function InboxScreen() {
             size={22}
             color={
               item.type === "like"
-                ? "#ff0050"
-                : Colors.primary
+                ? "#ff1c42"
+                : "#ff1c42"
             }
           />
 

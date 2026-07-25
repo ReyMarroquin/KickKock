@@ -212,7 +212,7 @@ export default function SearchScreen() {
             <Ionicons
               name="people-outline"
               size={58}
-              color={Colors.textSecondary}
+              color={Colors.primary}
             />
           </View>
 

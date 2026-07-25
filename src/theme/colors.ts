@@ -2,12 +2,14 @@ const Colors = {
   background: "#000000",
   surface: "#121212",
 
-  primary: "#FE2C55",
-  secondary: "#25F4EE",
+  primary: "#ff3def",
+  secondary: "#7700ff",
+
 
   text: "#FFFFFF",
   textSecondary: "#A1A1AA",
 
+  like: "#FF3040",
   border: "#2A2A2A",
 
   success: "#22C55E",
@@ -15,4 +17,4 @@ const Colors = {
   error: "#EF4444",
 };
 
-export default Colors;
+export default Colors; 

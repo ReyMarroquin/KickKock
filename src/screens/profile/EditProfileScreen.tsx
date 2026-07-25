@@ -327,25 +327,20 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
   },
 
-
-
-
-
-  ///////////////
-
   mainAvatar: {
     width: 135,
     height: 135,
     borderRadius: 68,
     alignSelf: "center",
     marginTop: Spacing.md,
-    borderColor: Colors.text,
+    borderColor: Colors.primary,
   },
 
   avatarOptions: {
     flexDirection: "row",
     justifyContent: "center",
     marginTop: Spacing.md,
+    
   },
 
   avatarOption: {

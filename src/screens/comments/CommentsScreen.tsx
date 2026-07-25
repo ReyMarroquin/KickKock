@@ -675,12 +675,12 @@ const styles = StyleSheet.create({
   },
 
   dateText: {
-    color: Colors.textSecondary,
+    color: Colors.primary,
     fontSize: 12,
   },
 
   replyText: {
-    color: Colors.textSecondary,
+    color: Colors.primary,
     fontSize: 12,
     fontWeight: "700",
     marginLeft: Spacing.md,

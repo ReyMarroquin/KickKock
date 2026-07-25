@@ -659,7 +659,10 @@ const styles = StyleSheet.create({
   },
 
   logoutButtonText: {
-    color: Colors.primary,
+    backgroundColor: Colors.primary,
+    padding:13,
+    borderRadius: Radius.sm,
+    color: Colors.text,
     textAlign: "center",
     fontWeight: "700",
   },
