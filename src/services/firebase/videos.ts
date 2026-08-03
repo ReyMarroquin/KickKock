@@ -195,11 +195,7 @@ async function uploadLocalFile({
 async function generateVideoThumbnail(
   videoUri: string
 ): Promise<string> {
-  /*
-   * ImagePicker entrega una URI codificada.
-   * expo-video en Android puede volver a codificarla,
-   * así que la decodificamos antes de crear el player.
-   */
+
   const decodedVideoUri =
     decodeURIComponent(videoUri);
 
